@@ -112,65 +112,6 @@ def show_chart(fig, key=None):
     }, key=key)
 
 
-def building_chart(data, category_col, value_col, title, height=470):
-    """Create readable building-shaped columns for listing-count charts."""
-    plot_data = data[[category_col, value_col]].dropna().copy()
-    plot_data[value_col] = pd.to_numeric(plot_data[value_col], errors="coerce")
-    plot_data = plot_data.dropna(subset=[value_col]).sort_values(value_col)
-
-    if plot_data.empty:
-        return chart_layout(go.Figure().update_layout(title=title), height)
-
-    labels = plot_data[category_col].astype(str).tolist()
-    values = plot_data[value_col].astype(float).tolist()
-    max_value = max(values) if max(values) > 0 else 1
-    colors = [MAGMA[min(int((v / max_value) * (len(MAGMA) - 1)), len(MAGMA) - 1)] for v in values]
-
-    fig = go.Figure()
-    # Building bodies: the value is printed inside each building in white.
-    fig.add_trace(go.Bar(
-        x=labels,
-        y=values,
-        marker=dict(color=colors, line=dict(color="#FEC287", width=1.5)),
-        text=[f"{v:,.0f}" for v in values],
-        textposition="inside",
-        insidetextanchor="middle",
-        insidetextfont=dict(color="#FFFFFF", size=14, family="Arial Black"),
-        cliponaxis=False,
-        hovertemplate="<b>%{x}</b><br>Listings: %{y:,.0f}<extra></extra>",
-        name="Listings"
-    ))
-
-    # Small, subtle windows sit below the number so they do not obscure it.
-    window_x, window_y = [], []
-    for label, value in zip(labels, values):
-        for fraction in (0.18, 0.32, 0.46):
-            window_x.append(label)
-            window_y.append(value * fraction)
-    fig.add_trace(go.Scatter(
-        x=window_x, y=window_y, mode="markers",
-        marker=dict(symbol="square", size=5, color="#FFE8A3", opacity=0.72),
-        hoverinfo="skip", showlegend=False
-    ))
-
-    # Roofs are placed above the bar, with enough headroom to avoid clipping.
-    fig.add_trace(go.Scatter(
-        x=labels, y=[v + max_value * 0.055 for v in values],
-        mode="markers", marker=dict(symbol="triangle-up", size=16,
-        color="#FEC287", line=dict(color="#FFF0D5", width=1)),
-        hoverinfo="skip", showlegend=False
-    ))
-
-    fig.update_layout(
-        title=title, height=height, showlegend=False,
-        bargap=0.30, xaxis_title="", yaxis_title="Number of Listings",
-        uniformtext_minsize=11, uniformtext_mode="hide"
-    )
-    fig.update_yaxes(range=[0, max_value * 1.20])
-    fig.update_xaxes(tickangle=-25)
-    return chart_layout(fig, height)
-
-
 def insight(text):
     st.markdown(f'<div class="insight">{text}</div>', unsafe_allow_html=True)
 
@@ -212,77 +153,70 @@ def options_for(col):
 
 groups = options_for('neighbourhood_group')
 room_options = options_for('room_type')
+verification_options = options_for('host_identity_verified') if 'host_identity_verified' in df.columns else []
 
-# Every filter is a single-select dropdown. Choose All to keep every value.
+# Every categorical filter is a single-choice dropdown with an All option.
 selected_group = st.sidebar.selectbox(
-    "Neighbourhood group", ["All"] + groups, index=0
+    "Neighbourhood group",
+    ["All"] + groups,
+    index=0,
+    key="filter_neighbourhood_group"
 )
+
 selected_room = st.sidebar.selectbox(
-    "Room type", ["All"] + room_options, index=0
+    "Room type",
+    ["All"] + room_options,
+    index=0,
+    key="filter_room_type"
 )
 
 if selected_group == "All":
-    neighbourhood_source = df
+    nb_source = df
 else:
-    neighbourhood_source = df[df['neighbourhood_group'].astype(str) == selected_group]
-nb_options = options_for('neighbourhood') if selected_group == "All" else sorted(
-    neighbourhood_source['neighbourhood'].dropna().astype(str).unique().tolist()
+    nb_source = df[df['neighbourhood_group'].astype(str) == selected_group]
+
+nb_options = sorted(
+    nb_source['neighbourhood'].dropna().astype(str).unique().tolist()
 )
 selected_nb = st.sidebar.selectbox(
-    "Neighbourhood", ["All"] + nb_options, index=0
+    "Neighbourhood",
+    ["All"] + nb_options,
+    index=0,
+    key="filter_neighbourhood"
 )
 
-verification_options = options_for('host_identity_verified') if 'host_identity_verified' in df.columns else []
-selected_verification = st.sidebar.selectbox(
-    "Host verification", ["All"] + verification_options, index=0
-) if verification_options else "All"
+if verification_options:
+    selected_verification = st.sidebar.selectbox(
+        "Host verification",
+        ["All"] + verification_options,
+        index=0,
+        key="filter_host_verification"
+    )
+else:
+    selected_verification = "All"
 
-price_filter = st.sidebar.selectbox(
-    "Price range", ["All prices", "Under $100", "$100–$250", "$250–$500", "$500+"]
-)
-availability_filter = st.sidebar.selectbox(
-    "Availability", ["All availability", "0–30 days", "31–90 days", "91–180 days", "181–365 days"]
-)
-rating_filter = st.sidebar.selectbox(
-    "Review rating", ["All ratings", "1–2", "Above 2–3", "Above 3–4", "Above 4–5"]
-)
-
+# Apply the selected dropdown filters.
 filtered = df.copy()
+
 if selected_group != "All":
-    filtered = filtered[filtered['neighbourhood_group'].astype(str) == selected_group]
+    filtered = filtered[
+        filtered['neighbourhood_group'].astype(str) == selected_group
+    ]
+
 if selected_room != "All":
-    filtered = filtered[filtered['room_type'].astype(str) == selected_room]
+    filtered = filtered[
+        filtered['room_type'].astype(str) == selected_room
+    ]
+
 if selected_nb != "All":
-    filtered = filtered[filtered['neighbourhood'].astype(str) == selected_nb]
+    filtered = filtered[
+        filtered['neighbourhood'].astype(str) == selected_nb
+    ]
+
 if selected_verification != "All" and 'host_identity_verified' in filtered.columns:
-    filtered = filtered[filtered['host_identity_verified'].astype(str) == selected_verification]
-
-if price_filter == "Under $100":
-    filtered = filtered[filtered['price'] < 100]
-elif price_filter == "$100–$250":
-    filtered = filtered[filtered['price'].between(100, 250)]
-elif price_filter == "$250–$500":
-    filtered = filtered[filtered['price'].between(250, 500)]
-elif price_filter == "$500+":
-    filtered = filtered[filtered['price'] >= 500]
-
-if availability_filter == "0–30 days":
-    filtered = filtered[filtered['availability_365'].between(0, 30)]
-elif availability_filter == "31–90 days":
-    filtered = filtered[filtered['availability_365'].between(31, 90)]
-elif availability_filter == "91–180 days":
-    filtered = filtered[filtered['availability_365'].between(91, 180)]
-elif availability_filter == "181–365 days":
-    filtered = filtered[filtered['availability_365'].between(181, 365)]
-
-if rating_filter == "1–2":
-    filtered = filtered[filtered['review_rate_number'].between(1, 2)]
-elif rating_filter == "Above 2–3":
-    filtered = filtered[(filtered['review_rate_number'] > 2) & (filtered['review_rate_number'] <= 3)]
-elif rating_filter == "Above 3–4":
-    filtered = filtered[(filtered['review_rate_number'] > 3) & (filtered['review_rate_number'] <= 4)]
-elif rating_filter == "Above 4–5":
-    filtered = filtered[(filtered['review_rate_number'] > 4) & (filtered['review_rate_number'] <= 5)]
+    filtered = filtered[
+        filtered['host_identity_verified'].astype(str) == selected_verification
+    ]
 
 if filtered.empty:
     st.warning("No records match these filters. Please change one or more dropdown selections.")
@@ -310,9 +244,10 @@ if page == "Executive Overview":
     st.write("")
     left, right = st.columns(2)
     with left:
-        counts = filtered['neighbourhood_group'].value_counts().rename_axis('Neighbourhood group').reset_index(name='Listings')
-        fig = building_chart(counts, 'Neighbourhood group', 'Listings', 'Listings by Neighbourhood Group')
-        show_chart(fig)
+        counts = filtered['neighbourhood_group'].value_counts().reset_index()
+        counts.columns = ['Neighbourhood group', 'Listings']
+        fig = px.bar(counts, x='Neighbourhood group', y='Listings', color='Listings', color_continuous_scale=MAGMA, title='Listings by Neighbourhood Group', text_auto='.2s')
+        show_chart(chart_layout(fig))
     with right:
         rt = filtered['room_type'].value_counts().reset_index()
         rt.columns = ['Room type', 'Listings']
@@ -321,10 +256,9 @@ if page == "Executive Overview":
         show_chart(chart_layout(fig))
     left, right = st.columns(2)
     with left:
-        top = filtered.groupby('neighbourhood', as_index=False)['Name'].count().nlargest(10, 'Name')
-        top = top.rename(columns={'Name': 'Listings'})
-        fig = building_chart(top, 'neighbourhood', 'Listings', 'Top 10 Neighbourhoods by Listings')
-        show_chart(fig)
+        top = filtered.groupby('neighbourhood', as_index=False)['Name'].count().nlargest(10, 'Name').sort_values('Name')
+        fig = px.bar(top, x='Name', y='neighbourhood', orientation='h', color='Name', color_continuous_scale=MAGMA, title='Top 10 Neighbourhoods by Listings', text='Name')
+        show_chart(chart_layout(fig))
     with right:
         p = filtered.groupby('neighbourhood', as_index=False)['price'].mean().nlargest(10, 'price').sort_values('price')
         fig = px.bar(p, x='price', y='neighbourhood', orientation='h', color='price', color_continuous_scale=MAKO, title='Top 10 Neighbourhoods by Average Price', text_auto='.2f')
@@ -343,12 +277,12 @@ elif page == "Location & Listings":
     a, b = st.columns(2)
     with a:
         g = filtered['neighbourhood_group'].value_counts().rename_axis('Group').reset_index(name='Listings')
-        fig = building_chart(g, 'Group', 'Listings', 'Airbnb Listings Across Neighbourhood Groups')
-        show_chart(fig)
+        fig = px.bar(g, x='Group', y='Listings', color='Listings', color_continuous_scale=MAGMA, title='Airbnb Listings Across Neighbourhood Groups', text_auto='.2s')
+        show_chart(chart_layout(fig))
     with b:
-        n = filtered['neighbourhood'].value_counts().head(15).rename_axis('Neighbourhood').reset_index(name='Listings')
-        fig = building_chart(n, 'Neighbourhood', 'Listings', 'Top 15 Neighbourhoods by Listings', 500)
-        show_chart(fig)
+        n = filtered['neighbourhood'].value_counts().head(15).sort_values().rename_axis('Neighbourhood').reset_index(name='Listings')
+        fig = px.bar(n, x='Listings', y='Neighbourhood', orientation='h', color='Listings', color_continuous_scale=MAGMA, title='Top 15 Neighbourhoods by Listings', text='Listings')
+        show_chart(chart_layout(fig, 500))
     cross = filtered.groupby(['neighbourhood_group', 'room_type']).size().reset_index(name='Listings')
     fig = px.bar(cross, x='neighbourhood_group', y='Listings', color='room_type', barmode='group', color_discrete_sequence=ROCKET, title='Room Types Across Neighbourhood Groups')
     show_chart(chart_layout(fig, 470))
