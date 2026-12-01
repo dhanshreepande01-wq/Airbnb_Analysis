@@ -180,7 +180,7 @@ Follow these steps to run the dashboard locally.
 Open your terminal or command prompt and run:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/airbnb_analysis.git
+git clone https://github.com/dhanshreepande01-wq/airbnb_analysis.git
 ```
 
 ### Step 2: Navigate to the Project Folder
