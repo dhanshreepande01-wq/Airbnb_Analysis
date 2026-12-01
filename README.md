@@ -275,10 +275,11 @@ This project was developed to answer questions such as:
 ## 🌐 Live Dashboard
 
 **Streamlit Application:**  
-[Open Airbnb Market Intelligence Dashboard](https://airbnbanalysis-npdd9zx2vy4hbewnawncdl.streamlit.app/)
+[Open Airbnb Market Intelligence Dashboard]
+(https://airbnbanalysis-npdd9zx2vy4hbewnawncdl.streamlit.app/)
 
 **GitHub Repository:**  
-Add your repository URL here.
+https://github.com/dhanshreepande01-wq/airbnb_analysis
 
 ---
 
