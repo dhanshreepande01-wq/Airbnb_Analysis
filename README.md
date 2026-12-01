@@ -276,6 +276,7 @@ This project was developed to answer questions such as:
 
 **Streamlit Application:**  
 [Open Airbnb Market Intelligence Dashboard]
+
 (https://airbnbanalysis-npdd9zx2vy4hbewnawncdl.streamlit.app/)
 
 **GitHub Repository:**  
