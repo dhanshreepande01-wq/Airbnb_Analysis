@@ -41,9 +41,11 @@ The dashboard focuses on:
 The dashboard contains eight analytical sections.
 
 ### 1. Executive Overview
+
 Provides a high-level summary of the Airbnb market.
 
 **Includes:**
+
 - Total listings
 - Average listing price
 - Average available days
@@ -55,17 +57,21 @@ Provides a high-level summary of the Airbnb market.
 - Neighbourhoods with the highest average prices
 
 ### 2. Location & Listings Analysis
+
 Explores where Airbnb properties are concentrated.
 
 **Includes:**
+
 - Listings across neighbourhood groups
 - Top 15 neighbourhoods by listing count
 - Room-type distribution across neighbourhood groups
 
 ### 3. Pricing Analysis
+
 Examines listing prices and differences between property types and locations.
 
 **Includes:**
+
 - Highest average-priced neighbourhoods
 - Average price by room type
 - Price distribution
@@ -75,9 +81,11 @@ Examines listing prices and differences between property types and locations.
 The price distribution chart is limited to the 99th percentile to make the main distribution easier to understand.
 
 ### 4. Availability Trends
+
 Analyses the availability of Airbnb listings.
 
 **Includes:**
+
 - Distribution of available days
 - Neighbourhoods with the highest average availability
 - Average availability by year of last review
@@ -88,9 +96,11 @@ Analyses the availability of Airbnb listings.
 Availability trend charts use values between 0 and 365 days. Values outside this range are excluded from those charts, not deleted from the dataset.
 
 ### 5. Host Analysis
+
 Explores host activity and performance.
 
 **Includes:**
+
 - Top 15 hosts by listing count
 - Average rating by host verification status
 - Relationship between host listing count and average rating
@@ -99,17 +109,21 @@ Explores host activity and performance.
 Host IDs are used to identify unique hosts because host names may not be unique.
 
 ### 6. Customer Preferences
+
 Explores listing types and review activity.
 
 **Includes:**
+
 - Popularity of different room types
 - Neighbourhoods with the highest total reviews
 - Most common minimum-night requirements
 
 ### 7. Reviews & Ratings
+
 Compares customer ratings across different market segments.
 
 **Includes:**
+
 - Highest-rated neighbourhoods
 - Lowest-rated neighbourhoods
 - Average rating by room type
@@ -117,9 +131,11 @@ Compares customer ratings across different market segments.
 Neighbourhood rating comparisons require at least three listings to reduce misleading results from very small groups.
 
 ### 8. Outliers & Data Quality
+
 Examines unusual values and data-quality information.
 
 **Includes:**
+
 - Exact duplicate row count
 - Availability values outside the 0–365 range
 - Price box plot
@@ -128,18 +144,6 @@ Examines unusual values and data-quality information.
 - Missing-value summary after data preparation
 
 The dashboard reports duplicate records without automatically deleting them.
-
----
-
-## Dataset Source & Acknowledgement
-
-The Airbnb Open Data dataset was sourced from Kaggle and used for educational and analytical purposes.
-
-**Original Dataset:** [Airbnb Open Data – Kaggle](https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata)
-
-The dataset was used to perform data cleaning, exploratory data analysis, pricing analysis, availability analysis, host analysis and customer preference analysis.
-
-The project also includes an interactive dashboard developed using Python and Streamlit.
 
 ---
 
@@ -287,12 +291,28 @@ This project was developed to answer questions such as:
 ## 🌐 Live Dashboard
 
 **Streamlit Application:**  
-[Open Airbnb Market Intelligence Dashboard]
-
-(https://airbnbanalysis-npdd9zx2vy4hbewnawncdl.streamlit.app/)
+[Open Airbnb Market Intelligence Dashboard](https://airbnbanalysis-npdd9zx2vy4hbewnawncdl.streamlit.app/)
 
 **GitHub Repository:**  
-https://github.com/dhanshreepande01-wq/airbnb_analysis
+[View Airbnb Analysis Repository](https://github.com/dhanshreepande01-wq/airbnb_analysis)
+
+---
+
+## 📂 Dataset Source & Acknowledgement
+
+The dataset used in this project is **Airbnb Open Data**, sourced from Kaggle.
+
+**Original Dataset:** [Airbnb Open Data – Kaggle](https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata)
+
+The dataset was used for educational and analytical purposes.
+
+### How to Download the Dataset
+
+1. Open the Kaggle dataset link above.
+2. Download the Airbnb Open Data dataset.
+3. Extract the ZIP file if necessary.
+4. Locate `Airbnb_Open_Data.csv`.
+5. Open the live Streamlit dashboard and upload the CSV file through the sidebar.
 
 ---
 
@@ -306,4 +326,4 @@ The project provides an accessible way to explore Airbnb market patterns and sup
 
 ---
 
-**Developed using Python, Streamlit, Pandas, NumPy, and Plotly.**
+**Developed using Python, Streamlit, Pandas, NumPy, Matplotlib, Seaborn, and Plotly.**
