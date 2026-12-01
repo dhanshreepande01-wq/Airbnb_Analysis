@@ -131,6 +131,18 @@ The dashboard reports duplicate records without automatically deleting them.
 
 ---
 
+## Dataset Source & Acknowledgement
+
+The Airbnb Open Data dataset was sourced from Kaggle and used for educational and analytical purposes.
+
+**Original Dataset:** [Airbnb Open Data – Kaggle](https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata)
+
+The dataset was used to perform data cleaning, exploratory data analysis, pricing analysis, availability analysis, host analysis and customer preference analysis.
+
+The project also includes an interactive dashboard developed using Python and Streamlit.
+
+---
+
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
