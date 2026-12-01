@@ -210,10 +210,12 @@ The dashboard will open in your default browser.
 Create a `requirements.txt` file containing:
 
 ```text
-streamlit
 pandas
 numpy
+matplotlib
+seaborn
 plotly
+streamlit
 ```
 
 ---
